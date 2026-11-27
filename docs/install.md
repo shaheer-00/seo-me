@@ -13,3 +13,5 @@ Run `codex plugin marketplace add /absolute/path/to/seo-me`; restart the app and
 Standalone: copy or symlink the six skill directories to `~/.agents/skills/`. With copies, point the router to the absolute checkout path. Invoke via `$seo-me`. Remove the installed skill directories to uninstall.
 
 See [host documentation checks](verified.md).
+
+If a Windows host shell cannot resolve the Python launcher, use the host's bundled interpreter when available, or install Python 3.10+ on PATH and restart the host.

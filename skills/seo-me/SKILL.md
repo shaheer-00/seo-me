@@ -5,7 +5,7 @@ description: "Use when the user types seo me or /seo-me, or asks SEO ME to set u
 
 # SEO ME
 
-Find the plugin root two directories above this skill. Use its scripts and references with the user's project root as the working directory. Use Python 3.10+ (`python3`, `python`, or `py -3`).
+Find the plugin root two directories above this skill. Use its scripts and references with the user's project root as the working directory. Use Python 3.10+ (`python3`, `python`, or `py -3`). On Windows, a Store alias may be missing in the host shell. If the host exposes a bundled Python path, use its absolute interpreter path. Otherwise show a short Python setup step and keep existing state intact.
 
 1. Every invocation first checks for `seo-me/` in the project root. When state exists, read `config.md`, run `reconcile.py`, and show changed ticks and `ui.py resume`. Resume from the first actionable checklist item and never re-ask a saved answer. If state is missing but the folder exists, inspect it and ask before replacing any files.
 2. On a fresh run, run `detect_stack.py` and show `ui.py banner STACK DOMAIN`. Use the detected domain where known or “domain unknown.”
