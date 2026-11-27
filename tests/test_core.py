@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import subprocess
@@ -40,7 +41,25 @@ class CoreTests(unittest.TestCase):
                     init = cli("state.py", "init", "example.com", stack, level, root=root)
                     self.assertEqual(init.returncode, 0, init.stderr)
                     self.assertEqual(state.read(root)["steps"]["robots.txt"]["status"], "skipped" if level == "Article" else "pending")
+                    if level == "Basic":
+                        inventory = root / "seo-me/.local/site.json"
+                        inventory.write_text(json.dumps({
+                            "origin": "https://example.com", "title": "Fixture",
+                            "summary": "A test site", "ai_policy": "allow",
+                            "engines": ["google"], "pages": [{"url": "https://example.com", "title": "Home"}],
+                        }), encoding="utf-8")
+                        robots = root / detect_stack.detect(root)[1] / "robots.txt"
+                        preview = cli("setup_index.py", inventory, root=root)
+                        self.assertEqual(preview.returncode, 0, preview.stderr)
+                        self.assertFalse(robots.exists())
+                        apply = cli("setup_index.py", inventory, "--apply", root=root)
+                        self.assertEqual(apply.returncode, 0, apply.stderr)
+                        self.assertTrue(robots.exists())
+                        self.assertEqual(state.read(root)["steps"]["robots.txt"]["status"], "done")
+                        robots.unlink()
                     self.assertEqual(cli("reconcile.py", root=root).returncode, 0)
+                    if level == "Basic":
+                        self.assertEqual(state.read(root)["steps"]["robots.txt"]["status"], "pending")
                     self.assertIn("Welcome back", cli("ui.py", "resume", root=root).stdout)
 
     def test_hash_guard_reconcile_and_migration(self):
