@@ -1,0 +1,13 @@
+{
+  "banner": "SEO ME · by Shaheer · msxmd.com",
+  "detected": "Detected  {stack} · {domain}",
+  "first": "No checklist yet · first run",
+  "review": "Waiting for your OK. Nothing goes live without it.",
+  "statuses": {
+    "done": "✔",
+    "pending": "○",
+    "needs_you": "▲",
+    "skipped": "–",
+    "working": "◐"
+  }
+}
