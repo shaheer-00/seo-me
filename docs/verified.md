@@ -10,6 +10,8 @@
 - Windows: Python fixture and terminal snapshot tests passed. The five stack fixtures cover fresh state, resume, and the article-only checklist. Snapshot cases cover all terminal blocks at 60 and 78 columns in Unicode and ASCII.
 - Browser simulation: all four widgets passed jsdom render, interaction, CSS scoping and offline checks.
 - Claude Code: manifest validation passed with package-directory warnings. A real session launched via `claude --plugin-dir .` listed all six SEO ME skills.
-- Codex: local marketplace discovery and CLI plugin installation succeeded. A real Codex CLI session read the installed router from the plugin cache. Its first Python invocation could not resolve the launcher in the session shell. Desktop UI and end-to-end native task-list behavior still require verification.
+- Codex: local marketplace discovery and CLI plugin installation succeeded. A real Codex CLI session read the installed router from the plugin cache. Its first invocation could not resolve Python on PATH. A repeat with the bundled interpreter detected Static HTML and ran the installed banner and menu renderers. Desktop UI and end-to-end native task-list behavior still require verification.
 - CI is configured for Windows, macOS and Linux. The local checks ran on Windows. No remote CI run was triggered.
 - Live account ownership, sitemap submission, analytics consent and CMS draft handoff require site-specific verification. See [engine facts](../references/engines.md) for open [VERIFY] items.
+
+The index workflow now previews, applies, removes a generated robots file and reconciles state in all five fixture stacks. Synthetic article fixtures passed the linter in all four tiers.

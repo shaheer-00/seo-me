@@ -11,7 +11,7 @@ Find the plugin root two directories above this skill. Use its scripts and refer
 2. On a fresh run, run `detect_stack.py` and show `ui.py banner STACK DOMAIN`. Use the detected domain where known or “domain unknown.”
 3. For a bare invocation ask “What do you need?” with Continue (only if state exists), Set up my site, Write an article, and Audit and fix. For setup only, ask “How far?” with Basic, Growth, Full. Confirm stack and domain. Initialize via `state.py init DOMAIN STACK LEVEL` with Article for article-only work.
 4. Mirror `CHECKLIST.md` into the host task or plan tool if available. Update the host and `state.py step` after every step. Continue through actionable steps until one needs the user.
-5. Use native Claude Code multiple-choice if available. Otherwise give a numbered menu and wait for a digit. Always offer options and finish with `Next:`. Repeat UI blocks verbatim in fenced code. See `references/ui-spec.md` for rendering rules.
+5. Use native Claude Code multiple-choice if available. Otherwise pass repeated --option values to ui.py for the banner or resume card and wait for a digit. Always offer options and finish with `Next:`. Repeat UI blocks verbatim in fenced code. See `references/ui-spec.md` for rendering rules.
 
 ## Routes
 

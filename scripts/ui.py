@@ -60,6 +60,7 @@ def main():
     parser.add_argument("--width", type=int, default=78, choices=range(20, 79), metavar="20-78")
     parser.add_argument("--color", choices=("auto", "never", "always"), default="auto")
     parser.add_argument("--group")
+    parser.add_argument("--option", action="append", default=[])
     parser.add_argument("command", choices=("banner", "resume", "checklist", "line", "needs-you", "options", "card", "error"))
     parser.add_argument("values", nargs="*")
     args = parser.parse_intermixed_args()
@@ -85,6 +86,10 @@ def main():
         block = f"✖ {label} · {cause}\n" + menu(options or ["Show details"])
     else:
         block = menu(values)
+    if args.option:
+        if command in ("options", "error") or len(args.option) > 4:
+            parser.error("Use up to four --option values on display blocks")
+        block += "\n" + menu(args.option)
     if not block.splitlines()[-1].startswith("Next:"):
         block += "\nNext: " + {
             "banner": "pick one", "resume": "pick one", "checklist": "pick one",
