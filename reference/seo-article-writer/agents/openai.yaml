@@ -1,0 +1,7 @@
+interface:
+  display_name: "SEO Article Writer"
+  short_description: "Long-form, human-sounding WordPress articles with SEO/AEO metadata, images, internal links and schema"
+  default_prompt: "Use $seo-article-writer to write an article about [topic] targeting the keyword [keyword]."
+
+policy:
+  allow_implicit_invocation: true

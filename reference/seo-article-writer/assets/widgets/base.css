@@ -1,0 +1,27 @@
+/* Paste into Appearance > Customize > Additional CSS. Adjust the colours to the brand. */
+:root{--site-accent:#c2410c;--site-dark:#14352a;--site-line:#e8cfc0;--site-soft:#fbf8f3}
+
+.cta-box{border:1px solid var(--site-line);background:var(--site-soft);border-left:4px solid var(--site-accent);border-radius:10px;padding:20px 22px;margin:2em 0}
+.cta-box h3{margin:0 0 .4em}
+.cta-box p{margin:0 0 .8em}
+.cta-box p:last-child{margin-bottom:0}
+.cta-box a{display:inline-block;background:var(--site-accent);color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:600}
+
+.key-facts{border:1px solid var(--site-line);background:var(--site-soft);border-radius:10px;padding:16px 20px;margin:1.5em 0}
+.key-facts ul{margin:0;padding-left:1.2em}
+
+.callout{border-left:4px solid var(--site-dark);background:#f4f6f4;padding:14px 18px;margin:1.5em 0;border-radius:0 8px 8px 0}
+.callout p{margin:0}
+
+.pros-cons{display:grid;gap:16px;grid-template-columns:1fr;margin:1.5em 0}
+@media(min-width:700px){.pros-cons{grid-template-columns:1fr 1fr}}
+.pros-cons>div{border:1px solid var(--site-line);border-radius:10px;padding:14px 18px}
+
+.timeline{list-style:none;margin:1.5em 0;padding:0 0 0 18px;border-left:2px solid var(--site-line)}
+.timeline li{position:relative;padding:0 0 18px 18px}
+.timeline li::before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--site-accent)}
+
+details{border:1px solid var(--site-line);border-radius:8px;padding:10px 14px;margin:.6em 0}
+details summary{cursor:pointer;font-weight:600}
+dl dt{font-weight:700;margin-top:.8em}
+dl dd{margin:.2em 0 0}

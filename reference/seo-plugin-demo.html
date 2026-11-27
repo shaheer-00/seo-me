@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEO ME demo</title>
+<style>
+:root{
+  --bg:#0b0e13;--win:#10141b;--panel:#151a22;--line:#262d38;--text:#d8dee7;--dim:#8f9aaa;--faint:#75808f;
+  --accent:#e07a5a;--ok:#5fcf8f;--warn:#e8b755;--info:#6db3ff;--sel:#1c2430;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 28px}
+.top{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+h1{font-size:20px;margin:0 0 2px;font-weight:650}
+.top p{margin:0;color:var(--dim);font-size:14px}
+.ctrl{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+.lab{color:var(--faint);font-size:12px;margin-right:-4px}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+button:hover{border-color:#3a4452}
+button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:46px;padding:0 12px;background:transparent}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:#1a0f0a;font-weight:650}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) 340px}}
+
+.win{background:var(--win);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.chrome{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--dim);font:12.5px var(--mono)}
+.chrome i{width:11px;height:11px;border-radius:50%;background:#2d3541;display:block}
+.chrome span{margin-left:8px}
+.term{font:13.5px/1.55 var(--mono);padding:14px 16px 18px;height:min(68vh,620px);min-height:420px;overflow-y:auto;overflow-x:hidden}
+.ln{min-height:1.55em;white-space:pre-wrap;word-break:break-word;animation:in .18s ease-out}
+.gap{height:.7em}
+@keyframes in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.cmd{background:#161c25;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:4px 0 8px}
+.chev{color:var(--accent);font-weight:700}
+.caret{display:inline-block;width:.55em;height:1.1em;background:var(--text);vertical-align:text-bottom;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.d{color:var(--dim)}.g{color:var(--ok)}.w{color:var(--warn)}.acc{color:var(--accent)}
+code{background:#1a212b;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#f0c987}
+.spin,.rot{display:inline-block;color:var(--info);animation:rot .9s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.tbl{margin:6px 0;padding:8px 10px;background:#0d1117;border:1px solid var(--line);border-radius:8px;overflow-x:auto;font:12.5px/1.6 var(--mono);white-space:pre}
+
+.ask{margin:8px 0 10px;border-left:3px solid var(--accent);padding:4px 0 4px 12px;animation:in .2s ease-out}
+.aq{font-weight:700;margin-bottom:4px}
+.opt{display:flex;flex-wrap:wrap;gap:0 10px;padding:1px 8px;border-radius:5px;align-items:baseline}
+.mk{width:3ch;color:var(--accent);flex:none}
+.n{width:1.5ch;color:var(--faint);flex:none}
+.od{color:var(--dim)}
+.opt.cur{background:var(--sel)}
+.opt.cur .ol{color:var(--accent);font-weight:700}
+.inp{padding:3px 8px;background:var(--sel);border-radius:5px}
+.hint{color:var(--faint);font-size:12px;margin-top:4px}
+.locked .opt{opacity:.38}
+.locked .opt.cur{background:transparent}
+.locked .opt.chosen{opacity:1}
+.locked .opt.chosen .ol{color:var(--ok);font-weight:700}
+.locked .inp{background:transparent}
+.ans{color:var(--ok)}
+
+.side{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;align-self:start;max-height:min(80vh,720px);overflow:hidden;display:flex;flex-direction:column}
+.stick{flex:none}
+#panel{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:2px}
+.legend{flex:none}
+.sh{display:flex;align-items:center;gap:8px;font-weight:650}
+.pin{color:var(--accent);display:inline-flex}
+.cnt{margin-left:auto;font:12.5px var(--mono);color:var(--dim)}
+.prog{height:6px;background:#222a35;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.prog b{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+.side h3{font:650 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:12px 0 4px}
+.side ul{list-style:none;margin:0;padding:0}
+.side li{display:flex;flex-wrap:wrap;gap:0 9px;align-items:baseline;padding:2px 0;font-size:14px}
+.ic{width:1.2em;text-align:center;flex:none;font-family:var(--mono)}
+li.done .ic{color:var(--ok)}li.done .lb{color:var(--dim)}
+li.pending .ic{color:var(--faint)}li.pending .lb{color:var(--dim)}
+li.active .lb{font-weight:600}
+li.you .ic{color:var(--warn)}li.you .lb{color:var(--warn);font-weight:600}
+li.skip .ic,li.skip .lb{color:var(--faint)}
+.nt{margin-left:auto;color:var(--faint);font:12px var(--mono);text-align:right}
+.kids{flex:0 0 100%;margin:2px 0 4px 10px;padding-left:10px;border-left:1px solid var(--line)}
+.empty{color:var(--dim);font-size:14px;margin:14px 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
+.legend .g{color:var(--ok)}.legend .w{color:var(--warn)}
+.foot{color:var(--faint);font-size:12.5px;margin:12px 2px 0}
+
+@media(prefers-reduced-motion:reduce){
+  .ln,.ask{animation:none}.caret,.spin,.rot{animation:none}.prog b{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>SEO ME · how it will feel</h1>
+      <p>A simulated session in Claude Code. Nothing here runs for real.</p>
+    </div>
+    <div class="ctrl">
+      <button id="play" type="button">Pause</button>
+      <button id="restart" type="button">Restart</button>
+      <span class="lab">Path</span>
+      <div class="seg" role="group" aria-label="Demo path">
+        <button type="button" data-p="full" aria-pressed="true">Full setup</button>
+        <button type="button" data-p="article" aria-pressed="false">Just an article</button>
+      </div>
+      <span class="lab">Speed</span>
+      <div class="seg" role="group" aria-label="Speed">
+        <button type="button" data-s="1" aria-pressed="true">1×</button>
+        <button type="button" data-s="2" aria-pressed="false">2×</button>
+        <button type="button" data-s="4" aria-pressed="false">4×</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="win" aria-label="Simulated terminal">
+      <div class="chrome"><i></i><i></i><i></i><span>claude · ~/example-site</span></div>
+      <div id="term" class="term" role="log" aria-live="off"></div>
+    </section>
+
+    <aside class="side" id="side" aria-label="Pinned checklist">
+      <div class="stick">
+        <div class="sh">
+          <span class="pin" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3l5 5-3 1-3.5 3.5.5 4.5-1.5 1.5L10 14l-6 6-1-1 6-6-4-4L6.5 7.5 11 8l3.5-3.5z"/></svg></span>
+          <span>SEO ME checklist</span>
+          <span class="cnt" id="cnt"></span>
+        </div>
+        <div class="prog" aria-hidden="true"><b id="bar"></b></div>
+      </div>
+      <div id="panel"></div>
+      <div class="legend"><span><b class="g">✔</b> done</span><span>○ pending</span><span><b class="w">▲</b> needs you</span><span>– skipped</span></div>
+    </aside>
+  </main>
+  <p class="foot">Demo only. Real output depends on your site and tools.</p>
+  <noscript><p class="foot">This demo needs JavaScript.</p></noscript>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const term=$('#term'),panel=$('#panel'),cnt=$('#cnt'),bar=$('#bar'),play=$('#play');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let run=0,paused=false,speed=1,finished=false,scenario='full';
+class Cancel extends Error{}
+
+const sleep=ms=>new Promise((res,rej)=>{
+  const my=run,lim=reduce?ms*.15:ms;let t=0,last=performance.now();
+  (function tick(){
+    if(my!==run)return rej(new Cancel());
+    const now=performance.now();
+    if(!paused)t+=(now-last)*speed;
+    last=now;
+    if(t>=lim)return res();
+    setTimeout(tick,16);
+  })();
+});
+
+/* ---------- checklists ---------- */
+const TODO_FULL=[
+  {g:'Setup',items:[{id:'stack',t:'Detect stack'},{id:'cfg',t:'Create seo-me.md'}]},
+  {g:'Index files',items:[{id:'robots',t:'robots.txt'},{id:'sitemap',t:'sitemap.xml'},{id:'llms',t:'llms.txt'},{id:'indexnow',t:'IndexNow key'}]},
+  {g:'Site basics',items:[{id:'trust',t:'Trust pages'},{id:'schema',t:'Site-wide schema'},{id:'audit',t:'Technical audit'}]},
+  {g:'Search engines',items:[{id:'google',t:'Google Search Console'},{id:'bing',t:'Bing Webmaster'},{id:'yandex',t:'Yandex Webmaster'},{id:'baidu',t:'Baidu Ziyuan'},{id:'naver',t:'Naver Search Advisor',skip:'no Korea market'}]},
+  {g:'Analytics & local',items:[{id:'ga4',t:'Google Analytics + Clarity'},{id:'metrica',t:'Yandex Metrica'},{id:'tongji',t:'Baidu Tongji'},{id:'local',t:'Local SEO',skip:'no address found'}]},
+  {g:'Keywords',items:[{id:'gsc',t:'Search Console data'},{id:'plan',t:'100 topic plan'},{id:'linkmap',t:'Internal link map'}]},
+  {g:'Content',items:[{id:'wave1',t:'Wave 1 · 10 articles',kids:[
+    {id:'a1text',t:'Text'},{id:'a1img',t:'Images'},{id:'a1map',t:'Route map block'},
+    {id:'a1links',t:'Internal links'},{id:'a1qa',t:'Quality check'},{id:'a1review',t:'Your review'}]}]}
+];
+const TODO_ART=[
+  {g:'Article',items:[{id:'research',t:'Research topic'},{id:'outline',t:'Outline'},{id:'text',t:'Write text'},{id:'img',t:'Images'},
+    {id:'map',t:'Route map block'},{id:'links',t:'Internal links'},{id:'qa',t:'Quality check'},{id:'review',t:'Your review'}]}
+];
+let TODO=TODO_FULL;
+const S={},N={};let panelOn=false;
+function initState(){
+  panelOn=false;
+  TODO.forEach(g=>g.items.forEach(i=>{
+    S[i.id]=i.skip?'skip':'pending';N[i.id]=i.skip||'';
+    (i.kids||[]).forEach(k=>{S[k.id]='pending';N[k.id]='';});
+  }));
+}
+const IC={done:'✔',pending:'○',you:'▲',skip:'–',active:'<span class="rot">◐</span>'};
+const row=i=>`<li class="${S[i.id]}"><span class="ic">${IC[S[i.id]]}</span><span class="lb">${i.t}</span>${N[i.id]?`<span class="nt">${N[i.id]}</span>`:''}${
+  i.kids&&S[i.id]!=='pending'?'<ul class="kids">'+i.kids.map(row).join('')+'</ul>':''}</li>`;
+function paint(){
+  if(!panelOn){
+    panel.innerHTML='<p class="empty">Your checklist appears here after you pick what you need.</p>';
+    cnt.textContent='';bar.style.width='0';return;
+  }
+  let done=0,total=0,h='';
+  TODO.forEach(g=>{
+    h+=`<h3>${g.g}</h3><ul>`;
+    g.items.forEach(i=>{if(S[i.id]!=='skip'){total++;if(S[i.id]==='done')done++;}h+=row(i);});
+    h+='</ul>';
+  });
+  panel.innerHTML=h;
+  cnt.textContent=`${done}/${total} done`;
+  bar.style.width=(total?done/total*100:0)+'%';
+  const all=panel.querySelectorAll('li.active,li.you'),a=all[all.length-1];
+  if(a){const r=a.getBoundingClientRect(),s=panel.getBoundingClientRect();
+    if(r.bottom>s.bottom-10)panel.scrollTop+=r.bottom-s.bottom+50;
+    else if(r.top<s.top+4)panel.scrollTop-=s.top-r.top+50;}
+}
+const setS=(id,st,note)=>{S[id]=st;if(note!==undefined)N[id]=note;paint();};
+const total=()=>{let n=0;TODO.forEach(g=>g.items.forEach(i=>{if(i.skip===undefined)n++;}));return n;};
+
+/* ---------- terminal helpers ---------- */
+const scroll=()=>{term.scrollTop=term.scrollHeight;};
+function line(html,cls=''){const d=document.createElement('div');d.className='ln '+cls;d.innerHTML=html;term.appendChild(d);scroll();return d;}
+function gap(){const d=document.createElement('div');d.className='gap';term.appendChild(d);scroll();}
+const ok=(label,dim)=>`<span class="g">✔</span> ${label}${dim?` <span class="d">${dim}</span>`:''}`;
+
+async function typeCmd(txt){
+  const d=line('<span class="chev">&gt;</span> <span class="typed"></span><span class="caret"></span>','cmd');
+  const t=d.querySelector('.typed');
+  for(const ch of txt){t.textContent+=ch;await sleep(70);}
+  await sleep(450);
+  d.querySelector('.caret').remove();
+}
+async function work(label,ms,done){
+  const d=line(`<span class="spin">◐</span> <span class="d">${label}</span>`);
+  await sleep(ms);
+  d.innerHTML=done;
+}
+async function step(id,label,ms,done){setS(id,'active');await work(label,ms,done);setS(id,'done');}
+
+async function ask({q,opts,pick,picks,multi,pre}){
+  const box=document.createElement('div');box.className='ask';
+  box.innerHTML=`<div class="aq">${q}</div><div class="opts"></div><div class="hint">${multi?'↑↓ move · Space toggle · Enter confirm · ? why':'↑↓ move · Enter select · ? why'}</div>`;
+  term.appendChild(box);
+  const list=box.querySelector('.opts');
+  const rows=opts.map((o,i)=>{
+    const r=document.createElement('div');r.className='opt';
+    r.innerHTML=`<span class="mk"></span><span class="n">${i+1}</span><span class="ol">${o.l}</span>${o.d?`<span class="od">${o.d}</span>`:''}`;
+    list.appendChild(r);return r;
+  });
+  let cur=0;const chk=new Set(pre||[]);
+  const draw=()=>rows.forEach((r,i)=>{
+    r.classList.toggle('cur',i===cur);
+    r.querySelector('.mk').textContent=multi?(chk.has(i)?'[x]':'[ ]'):(i===cur?'❯':'');
+  });
+  draw();scroll();
+  await sleep(1100);
+  if(multi){
+    for(const t of picks){
+      while(cur!==t){cur+=t>cur?1:-1;draw();await sleep(380);}
+      await sleep(300);chk.has(t)?chk.delete(t):chk.add(t);draw();await sleep(450);
+    }
+    await sleep(350);
+  }else{
+    while(cur!==pick){cur+=pick>cur?1:-1;draw();await sleep(430);}
+    await sleep(500);
+  }
+  rows.forEach((r,i)=>r.classList.toggle('chosen',multi?chk.has(i):i===pick));
+  box.classList.add('locked');
+  box.querySelector('.hint').remove();
+  const ans=multi?[...chk].sort((a,b)=>a-b).map(i=>opts[i].l).join(', '):opts[pick].l;
+  await sleep(250);
+  line(`<span class="ans">› ${ans}</span>`);
+  gap();
+  await sleep(500);
+}
+async function askText(q,txt){
+  const box=document.createElement('div');box.className='ask';
+  box.innerHTML=`<div class="aq">${q}</div><div class="inp"><span class="chev">&gt;</span> <span class="typed"></span><span class="caret"></span></div><div class="hint">Type your answer · Enter to confirm</div>`;
+  term.appendChild(box);scroll();
+  await sleep(900);
+  const t=box.querySelector('.typed');
+  for(const ch of txt){t.textContent+=ch;await sleep(65);}
+  await sleep(500);
+  box.querySelector('.caret').remove();box.querySelector('.hint').remove();box.classList.add('locked');
+  line(`<span class="ans">› ${txt}</span>`);gap();await sleep(500);
+}
+
+/* ---------- shared pieces ---------- */
+async function intro(){
+  await sleep(700);
+  await typeCmd('seo me');
+  line('<b class="acc">SEO ME</b> <span class="d">v0.1</span>');
+  line('Detected  <b>Next.js</b> · <b>example.com</b>');
+  line('<span class="d">No checklist yet · first run</span>');
+  gap();await sleep(800);
+  await ask({q:'What do you need?',pick:scenario==='full'?0:3,opts:[
+    {l:'Full setup',d:'everything + 100 topics + articles'},
+    {l:'Growth',d:'setup + audit + keywords + 3 articles'},
+    {l:'Basic',d:'engines · robots · sitemap · llms.txt'},
+    {l:'Just write an article',d:'with images and blocks'},
+    {l:'Audit only',d:'find what is broken'}]});
+}
+async function material(){
+  await ask({q:'Give me your material',pick:1,opts:[
+    {l:'Paste notes now'},
+    {l:'Point to a folder'},
+    {l:'Use what is on my site'},
+    {l:'Skip to next topic'}]});
+  await work('Reading images/wayanad/ …',1200,ok('Material','12 photos · 3 notes'));
+  gap();
+}
+async function reviewGate(id,parentId,doneNote){
+  setS(id,'you','your OK');
+  line('<b class="acc">Article ready</b> <span class="d">content/how-to-reach-wayanad.mdx</span>');
+  line('<span class="w">▲</span> Waiting for your OK. <span class="d">Nothing goes live without it.</span>');
+  gap();await sleep(800);
+  await ask({q:'Your call',pick:0,opts:[
+    {l:'Approve and schedule',d:'3 a week'},
+    {l:'Approve and publish now'},
+    {l:'Edit first'},
+    {l:'Keep as draft'}]});
+  await work('Scheduling…',1000,ok('Scheduled',doneNote));
+  setS(id,'done','');
+  if(parentId)setS(parentId,'active','1/10');
+  gap();
+}
+function endPrompt(tip){
+  line(`<span class="d">${tip}</span>`);gap();
+  line('<span class="chev">&gt;</span> <span class="caret"></span>','cmd');
+  finished=true;play.textContent='Replay';
+}
+
+/* ---------- path 1: full setup ---------- */
+async function fullFlow(){
+  line('<span class="d">4 quick questions · about 20 sec</span>');gap();await sleep(600);
+
+  await ask({q:'1/4  Which markets?',multi:true,pre:[0],picks:[1,2],opts:[
+    {l:'Global',d:'Google · Bing · DuckDuckGo'},
+    {l:'Russia & CIS',d:'Yandex'},
+    {l:'China',d:'Baidu'},
+    {l:'Korea',d:'Naver'},
+    {l:'Czechia',d:'Seznam'}]});
+
+  await ask({q:'2/4  How should articles sound?',pick:3,opts:[
+    {l:'Direct'},{l:'Friendly'},{l:'Formal'},
+    {l:'Match my existing posts',d:'reads your site'}]});
+
+  line('<span class="d">Image sources found</span>');
+  line('<pre class="tbl">✔ Your images/ folder   12 files\n✔ Canva                connected\n○ Unsplash             no key (free)</pre>');
+  await sleep(900);
+  await ask({q:'3/4  Which image sources should I use?',multi:true,pre:[0,1],picks:[],opts:[
+    {l:'Your images/ folder'},{l:'Canva'},
+    {l:'Unsplash',d:'add a free key'},{l:'AI images',d:'add a key'}]});
+
+  await ask({q:'4/4  Add interactive blocks (maps, calculators)?',pick:0,opts:[
+    {l:'Yes, where they help',d:'your stack supports them'},
+    {l:'Only tables and accordions'},
+    {l:'No'}]});
+
+  line(`<span class="g">✔</span> Plan ready · <b>${total()} steps</b> · checklist pinned`);
+  panelOn=true;setS('stack','done');
+  gap();await sleep(1000);
+
+  await step('cfg','Saving your answers…',800,ok('seo-me.md','saved'));
+
+  line('<span class="d">INDEX FILES</span>');
+  await step('robots','Writing robots.txt…',900,ok('robots.txt','Googlebot · Yandex · Baidu · AI bots'));
+  await step('sitemap','Building sitemap…',1100,ok('sitemap.xml','42 URLs · hreflang'));
+  await step('llms','Writing llms.txt…',800,ok('llms.txt','summary + key pages'));
+  await step('indexnow','Creating IndexNow key…',700,ok('IndexNow key','Bing · Yandex'));
+  gap();
+
+  line('<span class="d">SITE BASICS</span>');
+  await step('trust','Drafting trust pages…',1300,ok('Trust pages','About · Contact · Privacy · Author · 4 [VERIFY] to fill'));
+  await step('schema','Adding schema…',1000,ok('Site-wide schema','Organization · WebSite · Breadcrumb'));
+  setS('audit','active');
+  await work('Auditing site…',1800,'<span class="w">▲</span> Audit found <b>3 fixes</b> <span class="d">missing canonical · 2 broken links</span>');
+  gap();
+  await ask({q:'Apply the fixes?',pick:0,opts:[
+    {l:'Apply all',d:'diff saved, nothing committed'},
+    {l:'Show me first'},
+    {l:'Skip'}]});
+  await work('Applying…',1100,ok('Technical audit','3 fixed · speed and mobile OK'));
+  setS('audit','done');
+  gap();
+
+  setS('google','you','TXT record');
+  line('<span class="w">▲</span> <b>Google Search Console</b> <span class="d">needs you</span>');
+  line('  Add this DNS TXT record:');
+  line('  <code>google-site-verification=aB3x…9Zq</code>');
+  gap();await sleep(800);
+  await ask({q:'What now?',pick:0,opts:[
+    {l:'I added it. Verify now'},
+    {l:'Use an HTML file instead'},
+    {l:'Use a meta tag instead'},
+    {l:'Skip for now'}]});
+  setS('google','active','');
+  await work('Checking DNS…',1500,ok('Google verified','sitemap submitted'));
+  setS('google','done');
+
+  await step('bing','Importing from Google…',1200,ok('Bing Webmaster','imported · sitemap submitted'));
+  await step('yandex','Adding verification tag…',1300,ok('Yandex Webmaster','tag in app/layout.tsx · verified'));
+  setS('baidu','you','Chinese phone');
+  line('<span class="w">▲</span> <b>Baidu Ziyuan</b> <span class="d">needs you</span>');
+  line('  The account needs a Chinese phone number.');
+  gap();await sleep(700);
+  await ask({q:'What now?',pick:0,opts:[
+    {l:'Do it later'},{l:'Show me the steps'},{l:'Skip Baidu'}]});
+  line('<span class="d">Saved. It stays on your list.</span>');
+  gap();await sleep(600);
+
+  setS('ga4','you','needs IDs');
+  line('<span class="w">▲</span> <b>Analytics</b> <span class="d">needs you</span>');
+  line('  Google Analytics + Clarity · Yandex Metrica · Baidu Tongji');
+  gap();await sleep(700);
+  await ask({q:'How do we add your IDs?',pick:0,opts:[
+    {l:'Paste IDs now'},
+    {l:'Create the accounts (steps)'},
+    {l:'Later'}]});
+  setS('ga4','active','');
+  await work('Adding tags…',1300,ok('Google Analytics + Clarity','consent banner added'));
+  setS('ga4','done');
+  await step('metrica','Adding Yandex Metrica…',900,ok('Yandex Metrica','counter added'));
+  setS('tongji','you','Baidu account');
+  line('<span class="w">▲</span> Baidu Tongji <span class="d">waits for your Baidu account</span>');
+  line('<span class="d">– Local SEO skipped · no address found</span>');
+  gap();await sleep(700);
+
+  await step('gsc','Pulling Search Console data…',1300,ok('Search Console data','214 queries · last 90 days'));
+  await step('plan','Researching topics…',2400,ok('100 topics found','12 clusters · ranked'));
+  line('<pre class="tbl"> #  Topic                        Intent   Block\n 1  How to reach Wayanad         how-to   route map\n 2  Wayanad trip cost            cost     calculator\n 3  Best time to visit Wayanad   timing   month chart\n 4  Wayanad 3-day itinerary      plan     itinerary\n 5  Wayanad hotels compared      choose   compare cards\n …  95 more</pre>');
+  await step('linkmap','Mapping internal links…',1400,ok('Internal link map','3-6 links per article · pillar hubs set'));
+  await sleep(900);
+  await ask({q:'What next?',pick:0,opts:[
+    {l:'Write wave 1',d:'top 10 topics'},
+    {l:'Show all 100'},
+    {l:'Change priorities'},
+    {l:'Pause here'}]});
+
+  setS('wave1','active','0/10');
+  line('<b class="acc">Wave 1</b> · Article 1/10 · <b>How to reach Wayanad</b>');
+  line('<span class="w">▲</span> Needs your real facts first.');
+  gap();await sleep(800);
+  await material();
+
+  setS('a1text','active');
+  await work('Writing 14 sections…',2800,ok('Text','7,240 words · 14 sections'));setS('a1text','done');
+  setS('a1img','active');
+  await work('Preparing images…',1900,ok('Images 7/7','5 yours · 2 Canva · WebP · alt text'));setS('a1img','done');
+  setS('a1map','active');
+  await work('Building route map…',1600,ok('Route map block','text version included'));setS('a1map','done');
+  setS('a1links','active');
+  await work('Linking…',1200,ok('Internal links','6 added · 4 old posts will link back'));setS('a1links','done');
+  setS('a1qa','active');
+  await work('Checking quality…',1500,ok('Quality check','0 errors · 2 notes'));setS('a1qa','done');
+  gap();
+
+  await reviewGate('a1review','wave1','Mon 09:00 · articles 2-10 wait for review');
+  endPrompt('Tip: "seo me status" shows your list. "seo me why" explains a step. /seo-me works too.');
+}
+
+/* ---------- path 2: just an article ---------- */
+async function articleFlow(){
+  line('<span class="d">No settings yet · using defaults: friendly tone · your images + Canva · blocks on</span>');
+  line('<span class="d">Change any time: seo me settings</span>');
+  gap();await sleep(700);
+
+  await askText('What is the article about?','how to reach Wayanad');
+  await ask({q:'Main keyword?',pick:0,opts:[
+    {l:'how to reach wayanad',d:'best match'},
+    {l:'wayanad how to get there'},
+    {l:'wayanad nearest airport'},
+    {l:'Type my own'}]});
+  await ask({q:'How big?',pick:2,opts:[
+    {l:'Standard',d:'2,000+ words'},
+    {l:'Long',d:'4,000+ words'},
+    {l:'Pillar',d:'7,000+ words'}]});
+
+  line(`<span class="g">✔</span> Plan ready · <b>${total()} steps</b> · checklist pinned`);
+  panelOn=true;paint();
+  gap();await sleep(900);
+
+  await material();
+
+  await step('research','Checking what ranks…',1800,ok('Research','8 pages checked · 14 questions found'));
+  await step('outline','Planning sections…',1500,ok('Outline','14 sections · 7 images · 1 route map'));
+  gap();
+  await ask({q:'Outline OK?',pick:0,opts:[
+    {l:'Looks good, write it'},
+    {l:'Change sections'},
+    {l:'Add another block',d:'calculator · compare cards'},
+    {l:'Make it shorter'}]});
+
+  await step('text','Writing 14 sections…',2800,ok('Text','7,240 words · 14 sections'));
+  await step('img','Preparing images…',1900,ok('Images 7/7','5 yours · 2 Canva · WebP · alt text'));
+  await step('map','Building route map…',1600,ok('Route map block','text version included'));
+  await step('links','Linking…',1200,ok('Internal links','6 added · 4 old posts will link back'));
+  await step('qa','Checking quality…',1500,ok('Quality check','0 errors · 2 notes'));
+  gap();
+
+  await reviewGate('review',null,'Mon 09:00');
+  await ask({q:'What next?',pick:0,opts:[
+    {l:'Open preview'},
+    {l:'Write another article'},
+    {l:'Set up the rest of my site'},
+    {l:'Done'}]});
+  line('<span class="d">Preview: http://localhost:3000/how-to-reach-wayanad</span>');
+  endPrompt('Tip: run "seo me" any time to add engines, sitemap or more articles.');
+}
+
+async function main(){
+  await intro();
+  if(scenario==='full')await fullFlow();else await articleFlow();
+}
+
+/* ---------- controls ---------- */
+function start(){
+  run++;paused=false;finished=false;play.textContent='Pause';
+  TODO=scenario==='full'?TODO_FULL:TODO_ART;
+  term.innerHTML='';initState();paint();
+  main().catch(e=>{if(!(e instanceof Cancel))console.error(e);});
+}
+play.addEventListener('click',()=>{
+  if(finished){start();return;}
+  paused=!paused;play.textContent=paused?'Resume':'Pause';
+});
+$('#restart').addEventListener('click',start);
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{
+  speed=+b.dataset.s;
+  document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+}));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{
+  scenario=b.dataset.p;
+  document.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  start();
+}));
+start();
+})();
+</script>
+</body>
+</html>

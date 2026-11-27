@@ -1,0 +1,12 @@
+{
+  "name": "seo-me",
+  "version": "0.1.0",
+  "description": "Your site, found everywhere.",
+  "author": {
+    "name": "Shaheer",
+    "url": "https://msxmd.com"
+  },
+  "repository": "https://github.com/shaheer-00/seo-me",
+  "license": "MIT",
+  "displayName": "SEO ME"
+}

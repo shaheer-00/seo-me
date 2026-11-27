@@ -1,0 +1,50 @@
+<!-- WIDGET: itinerary-tabs. Replace only the D block and the colour variables. Remove the SAMPLE DATA comment when done. -->
+<section class="wgt wgt-itn" aria-label="Day-by-day itinerary">
+<style>
+.wgt-itn{--wgt-accent:#c2410c;--wgt-dark:#14352a;--wgt-bg:#fbf8f3;--wgt-line:#e8cfc0;--wgt-text:#1f2a24;--wgt-muted:#5c665f;--wgt-radius:14px;--wgt-head-font:inherit;box-sizing:border-box;background:var(--wgt-bg);color:var(--wgt-text);border:1px solid var(--wgt-line);border-radius:var(--wgt-radius);padding:16px;margin:2em 0;font-size:16px;line-height:1.5}
+.wgt-itn *{box-sizing:border-box}
+.wgt-itn button{font:inherit;cursor:pointer}
+.wgt-itn button:focus-visible{outline:3px solid var(--wgt-dark);outline-offset:2px}
+.wgt-itn__tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.wgt-itn__tab{min-height:40px;border:1px solid var(--wgt-line);background:#fff;color:var(--wgt-dark);padding:0 16px;border-radius:4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.wgt-itn__tab[aria-selected="true"]{background:var(--wgt-accent);border-color:var(--wgt-accent);color:#fff}
+.wgt-itn__panel[hidden]{display:none}
+.wgt-itn__title{font-family:var(--wgt-head-font);font-size:20px;font-weight:700;margin:0}
+.wgt-itn__sum{margin:4px 0 14px;font-size:14px;color:var(--wgt-muted)}
+.wgt-itn__stops{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--wgt-line)}
+.wgt-itn__stop{position:relative;padding:0 0 16px 18px}
+.wgt-itn__stop::before{content:"";position:absolute;left:-25px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--wgt-accent)}
+.wgt-itn__time{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--wgt-accent)}
+.wgt-itn__name{font-weight:700;margin:0}
+.wgt-itn__note{margin:2px 0 0;font-size:14px}
+.wgt-itn__fine{margin:8px 0 0;font-size:12px;color:var(--wgt-muted)}
+</style>
+<script>
+(function(){
+/* SAMPLE DATA. Replace every value. */
+var D={
+  fine:"Timings are indicative. Check opening hours before you go.",
+  days:[
+    {label:"Day 1",title:"Arrival and orientation",summary:"One line on the theme of the day.",stops:[{time:"Morning",name:"Stop name",note:"What to do or expect, with a real detail."},{time:"Afternoon",name:"Stop name",note:"What to do or expect."},{time:"Evening",name:"Stop name",note:"What to do or expect."}]},
+    {label:"Day 2",title:"Main activities",summary:"One line on the theme of the day.",stops:[{time:"09:00",name:"Stop name",note:"What to do or expect."},{time:"13:00",name:"Stop name",note:"What to do or expect."}]}
+  ]
+};
+var s=document.currentScript,root=s?s.closest(".wgt-itn"):document.querySelector(".wgt-itn");
+if(!root)return;
+function el(t,a,k){var n=document.createElement(t);for(var x in a||{}){if(x==="text")n.textContent=a[x];else n.setAttribute(x,a[x]);}(k||[]).forEach(function(c){n.appendChild(c);});return n;}
+var uid="wgt-itn-"+Math.random().toString(36).slice(2,7),tabs=el("div",{"class":"wgt-itn__tabs",role:"tablist","aria-label":"Days"}),btns=[],panels=[];
+D.days.forEach(function(d,i){
+  var b=el("button",{type:"button",role:"tab",id:uid+"-t"+i,"aria-controls":uid+"-p"+i,"aria-selected":i===0?"true":"false",tabindex:i===0?"0":"-1","class":"wgt-itn__tab",text:d.label});
+  var list=el("ol",{"class":"wgt-itn__stops"});
+  (d.stops||[]).forEach(function(st){var li=el("li",{"class":"wgt-itn__stop"});if(st.time)li.appendChild(el("div",{"class":"wgt-itn__time",text:st.time}));li.appendChild(el("p",{"class":"wgt-itn__name",text:st.name}));if(st.note)li.appendChild(el("p",{"class":"wgt-itn__note",text:st.note}));list.appendChild(li);});
+  var p=el("div",{role:"tabpanel",id:uid+"-p"+i,"aria-labelledby":uid+"-t"+i,"class":"wgt-itn__panel"},[el("p",{"class":"wgt-itn__title",text:d.title}),d.summary?el("p",{"class":"wgt-itn__sum",text:d.summary}):el("span"),list]);
+  if(i)p.hidden=true;
+  b.addEventListener("click",function(){sel(i);});
+  b.addEventListener("keydown",function(e){var n=i;if(e.key==="ArrowRight")n=(i+1)%btns.length;else if(e.key==="ArrowLeft")n=(i-1+btns.length)%btns.length;else if(e.key==="Home")n=0;else if(e.key==="End")n=btns.length-1;else return;e.preventDefault();sel(n);btns[n].focus();});
+  btns.push(b);panels.push(p);tabs.appendChild(b);
+});
+root.appendChild(tabs);panels.forEach(function(p){root.appendChild(p);});if(D.fine)root.appendChild(el("p",{"class":"wgt-itn__fine",text:D.fine}));
+function sel(n){btns.forEach(function(b,i){b.setAttribute("aria-selected",i===n?"true":"false");b.setAttribute("tabindex",i===n?"0":"-1");panels[i].hidden=i!==n;});}
+})();
+</script>
+</section>

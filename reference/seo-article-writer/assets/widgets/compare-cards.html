@@ -1,0 +1,75 @@
+<!-- WIDGET: compare-cards. Replace only the D block and the colour variables. Remove the SAMPLE DATA comment when done. -->
+<section class="wgt wgt-cmp" aria-label="Compare options">
+<style>
+.wgt-cmp{--wgt-accent:#c2410c;--wgt-dark:#14352a;--wgt-bg:#fbf8f3;--wgt-line:#e8cfc0;--wgt-text:#1f2a24;--wgt-muted:#5c665f;--wgt-radius:14px;--wgt-head-font:inherit;box-sizing:border-box;background:var(--wgt-bg);color:var(--wgt-text);border:1px solid var(--wgt-line);border-radius:var(--wgt-radius);padding:16px;margin:2em 0;font-size:16px;line-height:1.5}
+.wgt-cmp *{box-sizing:border-box}
+.wgt-cmp button,.wgt-cmp select{font:inherit}
+.wgt-cmp button:focus-visible,.wgt-cmp select:focus-visible,.wgt-cmp a:focus-visible{outline:3px solid var(--wgt-dark);outline-offset:2px}
+.wgt-cmp__bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.wgt-cmp__filters{display:flex;flex-wrap:wrap;gap:8px}
+.wgt-cmp__f{min-height:40px;border:1px solid var(--wgt-line);background:#fff;color:var(--wgt-dark);padding:0 16px;border-radius:4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;cursor:pointer}
+.wgt-cmp__f[aria-pressed="true"]{background:var(--wgt-accent);border-color:var(--wgt-accent);color:#fff}
+.wgt-cmp__sort{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--wgt-muted)}
+.wgt-cmp__sort select{min-height:40px;border:1px solid var(--wgt-line);border-radius:4px;background:#fff;padding:0 10px;color:var(--wgt-text)}
+.wgt-cmp__count{font-size:13px;color:var(--wgt-muted);margin:0 0 10px}
+.wgt-cmp__grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.wgt-cmp__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){.wgt-cmp__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.wgt-cmp__card{background:#fff;border:1px solid var(--wgt-line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.wgt-cmp__card[hidden]{display:none}
+.wgt-cmp__badge{align-self:flex-start;background:var(--wgt-dark);color:#f5c26b;font-size:10px;letter-spacing:.1em;font-weight:700;padding:3px 9px;border-radius:999px}
+.wgt-cmp__name{font-family:var(--wgt-head-font);font-size:19px;font-weight:700;line-height:1.25;margin:0}
+.wgt-cmp__sub{font-size:13px;color:var(--wgt-muted);margin:0}
+.wgt-cmp__rows{margin:4px 0 0;padding:0;list-style:none;font-size:14px}
+.wgt-cmp__rows li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #f0e4db;padding:6px 0}
+.wgt-cmp__rows span:first-child{color:var(--wgt-muted)}
+.wgt-cmp__rows span:last-child{font-weight:600;text-align:right}
+.wgt-cmp__note{font-size:14px;margin:4px 0 0}
+.wgt-cmp__go{margin-top:auto;align-self:flex-start;display:inline-block;background:var(--wgt-accent);color:#fff;text-decoration:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:10px 16px;border-radius:4px}
+.wgt-cmp__fine{margin:12px 0 0;font-size:12px;color:var(--wgt-muted)}
+</style>
+<script>
+(function(){
+/* SAMPLE DATA. Replace every value. */
+var D={
+  filters:[{id:"all",label:"All"},{id:"budget",label:"Budget"},{id:"premium",label:"Premium"}],
+  sorts:[{key:"price",label:"Price, low to high",dir:1},{key:"time",label:"Time, shortest first",dir:1}],
+  defaultSort:"price",
+  sortLabel:"Sort by",
+  countText:"Showing {n} of {t}",
+  fine:"Prices and times are indicative. Check before booking.",
+  items:[
+    {name:"Option A",subtitle:"Short description",badge:"RECOMMENDED",tags:["budget"],sort:{price:1500,time:3},rows:[["Price","from 1,500"],["Time","3 h"],["Best for","Solo travellers"]],note:"One line on why and when to pick it.",cta:{text:"View details",url:"https://example.com/option-a"}},
+    {name:"Option B",subtitle:"Short description",tags:["premium"],sort:{price:6000,time:2},rows:[["Price","from 6,000"],["Time","2 h"],["Best for","Families"]],note:"One line on why and when to pick it.",cta:{text:"View details",url:"https://example.com/option-b"}},
+    {name:"Option C",subtitle:"Short description",tags:["budget","premium"],sort:{price:3000,time:4},rows:[["Price","from 3,000"],["Time","4 h"],["Best for","Groups"]],note:"One line on why and when to pick it."}
+  ]
+};
+var s=document.currentScript,root=s?s.closest(".wgt-cmp"):document.querySelector(".wgt-cmp");
+if(!root)return;
+function el(t,a,k){var n=document.createElement(t);for(var x in a||{}){if(x==="text")n.textContent=a[x];else n.setAttribute(x,a[x]);}(k||[]).forEach(function(c){n.appendChild(c);});return n;}
+var state={f:"all",s:D.defaultSort||(D.sorts[0]&&D.sorts[0].key)};
+var bar=el("div",{"class":"wgt-cmp__bar"}),fw=el("div",{"class":"wgt-cmp__filters",role:"group","aria-label":"Filter options"}),fb={};
+D.filters.forEach(function(f){var b=el("button",{type:"button","class":"wgt-cmp__f","aria-pressed":f.id==="all"?"true":"false",text:f.label});b.addEventListener("click",function(){state.f=f.id;Object.keys(fb).forEach(function(k){fb[k].setAttribute("aria-pressed",k===f.id?"true":"false");});render();});fb[f.id]=b;fw.appendChild(b);});
+bar.appendChild(fw);
+var sel=null;
+if(D.sorts&&D.sorts.length){var id="wgt-cmp-sort-"+Math.random().toString(36).slice(2,7);sel=el("select",{id:id});D.sorts.forEach(function(o){var op=el("option",{value:o.key,text:o.label});if(o.key===state.s)op.selected=true;sel.appendChild(op);});sel.addEventListener("change",function(){state.s=sel.value;render();});bar.appendChild(el("div",{"class":"wgt-cmp__sort"},[el("label",{"for":id,text:D.sortLabel||"Sort by"}),sel]));}
+var count=el("p",{"class":"wgt-cmp__count","aria-live":"polite"}),grid=el("div",{"class":"wgt-cmp__grid",role:"list"}),cards=[];
+D.items.forEach(function(it,i){
+  var rows=el("ul",{"class":"wgt-cmp__rows"});(it.rows||[]).forEach(function(r){rows.appendChild(el("li",{},[el("span",{text:r[0]}),el("span",{text:r[1]})]));});
+  var kids=[];if(it.badge)kids.push(el("span",{"class":"wgt-cmp__badge",text:it.badge}));
+  kids.push(el("h3",{"class":"wgt-cmp__name",text:it.name}));if(it.subtitle)kids.push(el("p",{"class":"wgt-cmp__sub",text:it.subtitle}));
+  kids.push(rows);if(it.note)kids.push(el("p",{"class":"wgt-cmp__note",text:it.note}));
+  if(it.cta&&it.cta.url)kids.push(el("a",{"class":"wgt-cmp__go",href:it.cta.url,target:"_blank",rel:"noopener",text:it.cta.text||"View"}));
+  var c=el("article",{"class":"wgt-cmp__card",role:"listitem"},kids);cards.push({el:c,it:it,i:i});grid.appendChild(c);
+});
+root.appendChild(bar);root.appendChild(count);root.appendChild(grid);if(D.fine)root.appendChild(el("p",{"class":"wgt-cmp__fine",text:D.fine}));
+function render(){
+  var def=(D.sorts||[]).filter(function(o){return o.key===state.s;})[0],shown=0;
+  var order=cards.slice();if(def)order.sort(function(a,b){var x=(a.it.sort||{})[def.key],y=(b.it.sort||{})[def.key];x=x==null?Infinity:x;y=y==null?Infinity:y;return((x-y)*(def.dir||1))||(a.i-b.i);});
+  order.forEach(function(c){var show=state.f==="all"||(c.it.tags||[]).indexOf(state.f)>-1;c.el.hidden=!show;if(show)shown++;grid.appendChild(c.el);});
+  count.textContent=(D.countText||"Showing {n} of {t}").replace("{n}",shown).replace("{t}",cards.length);
+}
+render();
+})();
+</script>
+</section>

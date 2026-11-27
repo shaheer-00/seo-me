@@ -1,0 +1,70 @@
+<!-- WIDGET: calculator. Replace only the D block and the colour variables. Remove the SAMPLE DATA comment when done. -->
+<section class="wgt wgt-cal" aria-label="Estimate calculator">
+<style>
+.wgt-cal{--wgt-accent:#c2410c;--wgt-dark:#14352a;--wgt-bg:#fbf8f3;--wgt-line:#e8cfc0;--wgt-text:#1f2a24;--wgt-muted:#5c665f;--wgt-radius:14px;--wgt-head-font:inherit;box-sizing:border-box;background:var(--wgt-bg);color:var(--wgt-text);border:1px solid var(--wgt-line);border-radius:var(--wgt-radius);padding:18px;margin:2em 0;font-size:16px;line-height:1.5}
+.wgt-cal *{box-sizing:border-box}
+.wgt-cal input,.wgt-cal select{font:inherit}
+.wgt-cal input:focus-visible,.wgt-cal select:focus-visible{outline:3px solid var(--wgt-dark);outline-offset:2px}
+.wgt-cal__title{font-family:var(--wgt-head-font);font-size:20px;font-weight:700;margin:0 0 4px}
+.wgt-cal__intro{margin:0 0 14px;font-size:14px;color:var(--wgt-muted)}
+.wgt-cal__body{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){.wgt-cal__body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.wgt-cal__field{margin:0 0 14px}
+.wgt-cal__field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.wgt-cal__field input[type=number],.wgt-cal__field select{width:100%;min-height:44px;border:1px solid var(--wgt-line);border-radius:6px;background:#fff;padding:0 12px;color:var(--wgt-text)}
+.wgt-cal__field input[type=range]{width:100%;accent-color:var(--wgt-accent)}
+.wgt-cal__help{font-size:12px;color:var(--wgt-muted);margin:4px 0 0}
+.wgt-cal__out{background:#fff;border:1px solid var(--wgt-line);border-radius:10px;padding:14px 16px;align-self:start}
+.wgt-cal__row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #f0e4db;font-size:15px}
+.wgt-cal__row:first-child{border-top:0}
+.wgt-cal__row span:last-child{font-weight:700;text-align:right}
+.wgt-cal__row.total{font-family:var(--wgt-head-font);font-size:20px;border-top:2px solid var(--wgt-dark);margin-top:6px;padding-top:12px}
+.wgt-cal__row.total span:last-child{color:var(--wgt-accent)}
+.wgt-cal__note{margin:12px 0 0;font-size:12px;color:var(--wgt-muted)}
+</style>
+<script>
+(function(){
+/* SAMPLE DATA. Replace every value. Formulas may use input ids and earlier output ids. */
+var D={
+  title:"Trip cost estimator",
+  intro:"Adjust the numbers to see a rough total.",
+  inputs:[
+    {id:"people",label:"Number of travellers",type:"number",value:2,min:1,max:20,step:1},
+    {id:"nights",label:"Nights",type:"range",value:3,min:1,max:14,step:1,unit:"nights"},
+    {id:"rate",label:"Stay type",type:"select",value:2500,options:[{label:"Budget (2,500 per room per night)",value:2500},{label:"Mid-range (4,500 per room per night)",value:4500}],help:"Replace with sourced rates."}
+  ],
+  outputs:[
+    {id:"rooms",label:"Rooms needed",expr:"Math.ceil(people/2)"},
+    {id:"stay",label:"Stay",expr:"rooms*nights*rate",prefix:"₹"},
+    {id:"transport",label:"Transport (per person)",expr:"people*1200",prefix:"₹"},
+    {id:"total",label:"Estimated total",expr:"stay+transport",prefix:"₹",total:true}
+  ],
+  note:"Estimate only. Rates and rules change, so confirm before booking."
+};
+var s=document.currentScript,root=s?s.closest(".wgt-cal"):document.querySelector(".wgt-cal");
+if(!root)return;
+function el(t,a,k){var n=document.createElement(t);for(var x in a||{}){if(x==="text")n.textContent=a[x];else n.setAttribute(x,a[x]);}(k||[]).forEach(function(c){n.appendChild(c);});return n;}
+var uid="wgt-cal-"+Math.random().toString(36).slice(2,7),ctl={},vals={},valEls={};
+var form=el("div",{});
+D.inputs.forEach(function(inp){
+  var id=uid+"-"+inp.id,field=el("div",{"class":"wgt-cal__field"}),lab=el("label",{"for":id}),c;
+  lab.appendChild(document.createTextNode(inp.label));
+  if(inp.type==="select"){c=el("select",{id:id});inp.options.forEach(function(o){var op=el("option",{value:o.value,text:o.label});if(String(o.value)===String(inp.value))op.selected=true;c.appendChild(op);});}
+  else{c=el("input",{id:id,type:inp.type==="range"?"range":"number",value:inp.value,min:inp.min,max:inp.max,step:inp.step||1});if(inp.type==="number")c.setAttribute("inputmode","decimal");}
+  if(inp.type==="range"){var out=el("span",{text:" "+inp.value+(inp.unit?" "+inp.unit:"")});lab.appendChild(out);valEls[inp.id]=out;}
+  field.appendChild(lab);field.appendChild(c);if(inp.help)field.appendChild(el("p",{"class":"wgt-cal__help",text:inp.help}));
+  c.addEventListener("input",calc);c.addEventListener("change",calc);ctl[inp.id]=c;form.appendChild(field);
+});
+var out=el("div",{"class":"wgt-cal__out","aria-live":"polite"}),rowEls={};
+D.outputs.forEach(function(o){var v=el("span",{text:""}),r=el("div",{"class":"wgt-cal__row"+(o.total?" total":"")},[el("span",{text:o.label}),v]);rowEls[o.id]=v;out.appendChild(r);});
+root.appendChild(el("p",{"class":"wgt-cal__title",text:D.title}));if(D.intro)root.appendChild(el("p",{"class":"wgt-cal__intro",text:D.intro}));
+root.appendChild(el("div",{"class":"wgt-cal__body"},[form,out]));if(D.note)root.appendChild(el("p",{"class":"wgt-cal__note",text:D.note}));
+function fmt(n,o){if(!isFinite(n))return"-";var d=o.decimals==null?(Math.abs(n%1)>0?2:0):o.decimals;return(o.prefix||"")+n.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d})+(o.suffix?" "+o.suffix:"");}
+function calc(){
+  D.inputs.forEach(function(i){var c=ctl[i.id],v=parseFloat(c.value);if(isNaN(v))v=0;if(i.min!=null&&i.type!=="select")v=Math.max(i.min,v);if(i.max!=null&&i.type!=="select")v=Math.min(i.max,v);vals[i.id]=v;if(valEls[i.id])valEls[i.id].textContent=" "+v+(i.unit?" "+i.unit:"");});
+  D.outputs.forEach(function(o){var names=Object.keys(vals),args=names.map(function(k){return vals[k];}),r;try{r=new Function(names.join(","),"return ("+o.expr+");").apply(null,args);}catch(e){r=NaN;}vals[o.id]=r;rowEls[o.id].textContent=fmt(r,o);});
+}
+calc();
+})();
+</script>
+</section>

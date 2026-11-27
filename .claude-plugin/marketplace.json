@@ -1,0 +1,13 @@
+{
+  "name": "seo-me-local",
+  "owner": {
+    "name": "Shaheer",
+    "url": "https://msxmd.com"
+  },
+  "plugins": [
+    {
+      "name": "seo-me",
+      "source": "./"
+    }
+  ]
+}
