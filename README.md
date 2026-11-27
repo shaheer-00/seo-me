@@ -49,4 +49,9 @@ You can also choose **Write an article** or **Audit and fix** from the first men
 
 [Supported stack paths](references/stacks.md) · [Verification notes](docs/verified.md) · [Release notes](CHANGELOG.md) · [MIT license](LICENSE)
 
-**Shaheer** · [msxmd.com](https://msxmd.com) · [Instagram](https://www.instagram.com/shaheer0.0/) · [GitHub](https://github.com/shaheer-00/)
+**Shaheer**
+
+[![Website](https://img.shields.io/badge/msxmd.com-334155?logo=googlechrome&logoColor=white)](https://msxmd.com)
+[![Instagram](https://img.shields.io/badge/Instagram-C13584?logo=instagram&logoColor=white)](https://www.instagram.com/shaheer0.0/)
+[![GitHub](https://img.shields.io/badge/GitHub-24292F?logo=github&logoColor=white)](https://github.com/shaheer-00/)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/shaheer0.0)
