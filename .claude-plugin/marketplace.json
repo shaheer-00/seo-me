@@ -9,5 +9,6 @@
       "name": "seo-me",
       "source": "./"
     }
-  ]
+  ],
+  "description": "Local catalog for SEO ME."
 }

@@ -11,6 +11,6 @@ Read references/quality-contract.md and references/humanizing.md. Resolve the ou
 4. Route images to seo-me-images. Build approved widgets from assets/widgets. Replace SAMPLE DATA, scope CSS, add a static summary immediately after each widget and test on mobile. Use static tables or lists when scripts are unsupported.
 5. Assemble and lint with keyword, domain and tier. Fix every error, resolve warnings, and verify the final artifact after stack conversion. Save metadata and update articles/index.md and checklist.
 6. Render ui.py card and offer Approve and schedule, Approve and publish now, Edit first, Keep as draft. Approval permits preparing the appropriate local dated output or CMS draft only. For choice 2, prepare a ready-to-publish draft and show the user's final platform step. Never publish or push.
-7. Schedule three a week by default, user-adjustable. Full waves contain 5–10 articles. Ask for real material and show a rough time and usage estimate before every wave. Collapse checklist progress to Wave N · done/total.
+7. Use scripts/schedule.py to preview dates and assets/templates/front-matter.md for draft output. Schedule three a week by default, user-adjustable. Full waves contain 5–10 articles. Ask for real material and show a rough time and usage estimate before every wave. Collapse checklist progress to Wave N · done/total.
 
 Use guarded diffs for site changes. End with numbered options and Next:.

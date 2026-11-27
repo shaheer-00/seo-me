@@ -4,7 +4,7 @@
 
 Local smoke test: run `claude --plugin-dir /absolute/path/to/seo-me`. For recurring use run `/plugin marketplace add /absolute/path/to/seo-me` and `/plugin install seo-me@seo-me-local` inside Claude Code. Reload plugins after updating the checkout. Uninstall with `/plugin uninstall seo-me@seo-me-local`.
 
-For standalone installation copy or symlink the six skill directories to `~/.claude/skills/` and put absolute paths to the checkout's scripts, assets and references in the router when copying. Invoke the router with `/seo-me`. Remove the installed skill directories to uninstall.
+For the standalone command, run `python scripts/standalone.py /absolute/path/to/site` from this checkout. Repeat with `--apply` to create the project command pointing to this checkout. Invoke the router with `/seo-me`. Remove the project command file to uninstall.
 
 ## Codex
 
