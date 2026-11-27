@@ -1,0 +1,9 @@
+{
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  },
+  "scripts": {
+    "test": "node --test tests/widgets.test.cjs"
+  },
+  "name": "seo-me"
+}
