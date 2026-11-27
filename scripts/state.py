@@ -128,6 +128,9 @@ def main():
     init.add_argument("domain")
     init.add_argument("stack")
     init.add_argument("level", choices=("Basic", "Growth", "Full", "Article"))
+    add = commands.add_parser("add")
+    add.add_argument("label")
+    add.add_argument("group", choices=GROUPS)
     step = commands.add_parser("step")
     step.add_argument("label")
     step.add_argument("status", choices=STATUSES)
@@ -137,6 +140,15 @@ def main():
     args = parser.parse_args()
     if args.command == "init":
         initialize(args.root, args.domain, args.stack, args.level)
+    elif args.command == "add":
+        data = read(args.root)
+        steps = data["steps"]
+        if args.label not in steps:
+            steps[args.label] = dict(group=args.group, status="pending", note="", files={}, urls=[], updated=now())
+            data["steps"] = {
+                label: step for group in GROUPS for label, step in steps.items() if step["group"] == group
+            }
+            save(args.root, data)
     else:
         set_step(args.root, read(args.root), args.label, args.status, args.note, args.file, args.url)
 
