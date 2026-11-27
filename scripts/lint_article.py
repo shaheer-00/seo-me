@@ -13,6 +13,7 @@ import json
 import re
 import statistics
 import sys
+from urllib.parse import urlsplit
 from html.parser import HTMLParser
 
 BANNED = [
@@ -39,9 +40,9 @@ VOID = {"img", "br", "hr", "input", "meta", "link"}
 
 TIERS = {
     #            min words, max words, min H2, min images, min internal links, max CTA boxes
-    "standard": (2000, 3500, 6, 4, 5, 2),
-    "long":     (4000, 6500, 10, 6, 8, 2),
-    "pillar":   (7000, None, 15, 10, 12, 3),
+    "standard": (2000, 3000, 6, 4, 5, 2),
+    "long":     (4000, 6000, 10, 6, 8, 2),
+    "pillar":   (7000, 12000, 15, 10, 12, 3),
     "mega":     (12000, None, 25, 15, 20, 3),
 }
 WIDGET_BAD_JS = [
@@ -231,9 +232,9 @@ def main():
 
     # Length
     if wc < min_words:
-        W(f"Word count {wc} is under the {args.tier} minimum of {min_words}. Add sections for uncovered questions from the topic map, don't pad.")
+        E(f"Word count {wc} is under the {args.tier} minimum of {min_words}. Add sections for uncovered questions from the topic map, don't pad.")
     if max_words and wc > max_words:
-        W(f"Word count {wc} is over {max_words} for the {args.tier} tier. Move up a tier or trim.")
+        E(f"Word count {wc} is over {max_words} for the {args.tier} tier. Move up a tier or trim.")
 
     # Em dashes and banned words
     n_em = full_text.count("—")
@@ -246,7 +247,7 @@ def main():
         if hits:
             E(f"Banned phrase '{b}' x{hits}")
     if re.search(r"\bnot just\b.{1,60}\bbut\b", low):
-        W("'not just X but Y' pattern found.")
+        E("'not just X but Y' pattern found.")
     if re.search(r"it(?:'|’)s not (?:just )?[a-z ]{2,30}, it(?:'|’)s", low):
         W("'It's not X, it's Y' pattern found.")
 
@@ -262,9 +263,10 @@ def main():
     if len(h1s) > 1:
         E(f"{len(h1s)} H1 tags. Use one (or none if the theme prints the title).")
     if not h1s:
-        W("No H1 in body. OK only if the WordPress theme renders the post title as H1.")
-    if len(h2s) < t_h2:
-        W(f"{len(h2s)} H2 sections. The {args.tier} tier expects about {t_h2}+ (including the FAQ).")
+        E("No H1 in body. OK only if the WordPress theme renders the post title as H1.")
+    max_h2 = {"standard": 9, "long": 15, "pillar": 25, "mega": 40}[args.tier]
+    if not t_h2 <= len(h2s) <= max_h2:
+        E(f"{len(h2s)} H2 sections. The {args.tier} tier expects {t_h2} to {max_h2} (including the FAQ).")
     missing_ids = sum(1 for i in d.h2_ids if not i)
     if missing_ids:
         E(f"{missing_ids} H2(s) missing an id (needed for the table of contents).")
@@ -285,7 +287,7 @@ def main():
     if cta == 0:
         W("No cta-box block found.")
     if cta > t_cta:
-        W(f"{cta} CTA boxes. Keep it to {t_cta} or fewer for the {args.tier} tier.")
+        E(f"{cta} CTA boxes. Keep it to {t_cta} or fewer for the {args.tier} tier.")
 
     # Widgets
     for i, w in enumerate(d.widgets, 1):
@@ -340,14 +342,14 @@ def main():
             break
     if first_p is not None:
         n = len(words(first_p))
-        if not 35 <= n <= 70:
-            W(f"Direct answer block is {n} words. Target 40-60.")
+        if not 40 <= n <= 60:
+            E(f"Direct answer block is {n} words. Target 40-60.")
     else:
-        W("No direct answer paragraph found.")
+        E("No direct answer paragraph found.")
 
     # Images
     if len(d.images) < t_img:
-        W(f"{len(d.images)} images. The {args.tier} tier expects about {t_img}+.")
+        E(f"{len(d.images)} images. The {args.tier} tier expects about {t_img}+.")
     for i, im in enumerate(d.images, 1):
         alt = im.get("alt", None)
         if alt is None or not alt.strip():
@@ -368,18 +370,21 @@ def main():
         h = l["href"]
         if not h or h.startswith("#"):
             continue
-        is_ext = h.startswith("http") and (not args.domain or args.domain not in h)
+        parts = urlsplit(h)
+        if parts.scheme and parts.scheme not in ("http", "https"):
+            continue
+        is_ext = bool(parts.netloc and parts.hostname != args.domain.lower())
         (external if is_ext else internal).append(l)
         if l["text"].strip().lower() in GENERIC_ANCHORS:
             E(f"Generic anchor text '{l['text']}' -> {h}")
     if len(internal) < t_int:
-        W(f"{len(internal)} internal links. The {args.tier} tier expects {t_int}+" + ("" if args.domain else " (pass --domain for accuracy)") + ".")
+        E(f"{len(internal)} internal links. The {args.tier} tier expects {t_int}+" + ("" if args.domain else " (pass --domain for accuracy)") + ".")
     if len(internal) > t_int * 3:
         W(f"{len(internal)} internal links. Probably too many.")
     hrefs = [l["href"] for l in internal]
     dupes = {h for h in hrefs if hrefs.count(h) > 1}
     if dupes:
-        W(f"Same internal URL linked more than once: {sorted(dupes)}")
+        E(f"Same internal URL linked more than once: {sorted(dupes)}")
     if not external:
         W("No external links. Add authoritative sources.")
     for l in external:
@@ -411,12 +416,12 @@ def main():
     if not faq_html:
         E("No FAQ section found (H2 'Frequently asked questions' with H3 + p pairs).")
     else:
-        if not 5 <= len(faq_html) <= 12:
-            W(f"{len(faq_html)} FAQ items. Target 5-12.")
+        if not 5 <= len(faq_html) <= 8:
+            E(f"{len(faq_html)} FAQ items. Target 5-8.")
         for q, a in faq_html:
             n = len(words(a))
             if not 25 <= n <= 70:
-                W(f"FAQ answer for '{q[:50]}' is {n} words. Target 30-60.")
+                E(f"FAQ answer for '{q[:50]}' is {n} words. Target 30-60.")
         norm = lambda s: " ".join(s.split())
         for obj in ld:
             if obj.get("@type") == "FAQPage":
