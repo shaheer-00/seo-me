@@ -2,7 +2,7 @@
 
 **Your site, found everywhere.** Type `seo me` to set up website SEO, audit an existing site, or plan and draft content. SEO ME gives you a checklist and saves your progress in your project so you can pick up where you left off.
 
-![SEO ME terminal preview with the website SEO setup menu](docs/images/seo-me-terminal.png)
+![SEO ME terminal demo showing first run, the setup checklist, and a resumed session](docs/images/seo-me-terminal.gif)
 
 ## What can I do with it?
 
