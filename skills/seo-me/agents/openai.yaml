@@ -1,0 +1,6 @@
+interface:
+  display_name: "SEO ME"
+  short_description: "Set up SEO, plan topics, and write articles."
+  default_prompt: "seo me"
+policy:
+  allow_implicit_invocation: true
