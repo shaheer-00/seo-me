@@ -47,6 +47,7 @@ TIERS = {
 }
 WIDGET_BAD_JS = [
     (r"\bfetch\s*\(", "fetch()"), (r"XMLHttpRequest", "XMLHttpRequest"),
+    (r"\b(?:WebSocket|EventSource|Worker|SharedWorker)\b", "browser network or worker API"),
     (r"sendBeacon", "sendBeacon"), (r"localStorage|sessionStorage", "browser storage"),
     (r"document\.cookie", "document.cookie"), (r"\beval\s*\(", "eval()"),
     (r"document\.write", "document.write"),
@@ -308,8 +309,8 @@ def main():
                 E(f"{name}: script uses {label}. Widgets must not use network calls, storage or eval.")
         if "document.currentScript" not in w["js"]:
             W(f"{name}: script doesn't find its root through document.currentScript (breaks with several widgets).")
-        if w["size"] > 25000:
-            W(f"{name}: {w['size']//1000} KB of CSS+JS. Keep under 25 KB.")
+        if w["size"] >= 25000:
+            E(f"{name}: {w['size']//1000} KB of CSS+JS. Keep under 25 KB.")
     for src in d.ext_assets:
         E(f"External script/stylesheet reference: {src}. Widgets and articles must be self-contained.")
     if d.widgets and "table" not in d.tags_seen:
@@ -355,14 +356,14 @@ def main():
         if alt is None or not alt.strip():
             E(f"Image {i} ({im.get('src','')[:40]}) has no alt text.")
         else:
-            if len(alt) > 125:
-                W(f"Image {i} alt is {len(alt)} chars (max 125).")
+            if len(alt) >= 125:
+                E(f"Image {i} alt is {len(alt)} chars (must be under 125).")
             if re.match(r"(?i)^(image|picture|photo) of", alt.strip()):
                 W(f"Image {i} alt starts with 'image of'.")
         if not (im.get("width") and im.get("height")):
-            W(f"Image {i} missing width/height (causes layout shift).")
+            E(f"Image {i} missing width/height (causes layout shift).")
         if i > 1 and im.get("loading") != "lazy":
-            W(f"Image {i} not lazy-loaded.")
+            E(f"Image {i} not lazy-loaded.")
 
     # Links
     internal, external = [], []
@@ -397,14 +398,22 @@ def main():
     for s in d.scripts:
         if "ld+json" in s["type"]:
             try:
-                ld.append(json.loads(s["body"]))
+                parsed = json.loads(s["body"])
+                if isinstance(parsed, dict):
+                    nodes = parsed.get("@graph", [parsed])
+                else:
+                    nodes = parsed
+                if not isinstance(nodes, list) or not all(isinstance(node, dict) for node in nodes):
+                    E("Invalid JSON-LD: expected objects")
+                    continue
+                ld.extend(nodes)
             except json.JSONDecodeError as ex:
                 E(f"Invalid JSON-LD: {ex}")
     types = [obj.get("@type") for obj in ld]
     if "FAQPage" not in types:
         E("No FAQPage JSON-LD found.")
     if not args.no_article_schema and "Article" not in types:
-        W("No Article JSON-LD (skip with --no-article-schema if an SEO plugin outputs it).")
+        E("No Article JSON-LD (skip with --no-article-schema if an SEO plugin outputs it).")
     for obj in ld:
         if obj.get("@type") == "Article":
             for k in ("headline", "author", "datePublished", "description"):
@@ -420,7 +429,7 @@ def main():
             E(f"{len(faq_html)} FAQ items. Target 5-8.")
         for q, a in faq_html:
             n = len(words(a))
-            if not 25 <= n <= 70:
+            if not 30 <= n <= 60:
                 E(f"FAQ answer for '{q[:50]}' is {n} words. Target 30-60.")
         norm = lambda s: " ".join(s.split())
         for obj in ld:
