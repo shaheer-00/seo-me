@@ -1,0 +1,152 @@
+<!-- WIDGET: gateway-map. Replace only the D block and the colour variables. Remove the SAMPLE DATA comment when done. -->
+<section class="wgt wgt-gw" aria-label="How to reach the destination: airports and railway stations">
+<style>
+.wgt-gw{--wgt-accent:#c2410c;--wgt-dark:#14352a;--wgt-bg:#fbf8f3;--wgt-line:#e8cfc0;--wgt-text:#1f2a24;--wgt-muted:#5c665f;--wgt-radius:14px;--wgt-head-font:inherit;box-sizing:border-box;background:var(--wgt-bg);color:var(--wgt-text);border:1px solid var(--wgt-line);border-radius:var(--wgt-radius);padding:16px;margin:2em 0;font-size:16px;line-height:1.5}
+.wgt-gw *{box-sizing:border-box}
+.wgt-gw button{font:inherit;cursor:pointer}
+.wgt-gw button:focus-visible,.wgt-gw a:focus-visible{outline:3px solid var(--wgt-dark);outline-offset:2px}
+.wgt-gw__bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.wgt-gw__tabs,.wgt-gw__chips{display:flex;flex-wrap:wrap;gap:8px}
+.wgt-gw__tab{min-height:40px;border:1px solid var(--wgt-line);background:#fff;color:var(--wgt-dark);padding:0 16px;border-radius:4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.wgt-gw__tab[aria-pressed="true"]{background:var(--wgt-accent);border-color:var(--wgt-accent);color:#fff}
+.wgt-gw__chip{border:1px solid var(--wgt-line);border-radius:999px;padding:5px 14px;font-size:13px;background:#fff;color:var(--wgt-text)}
+.wgt-gw__body{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.wgt-gw__body{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.wgt-gw__list{max-height:580px;overflow:auto;padding-right:6px}}
+.wgt-gw__mapbox{border:1px solid var(--wgt-line);border-radius:10px;background:#f3efe8;overflow:hidden}
+.wgt-gw__svg{display:block;width:100%;height:auto;aspect-ratio:700/520}
+.wgt-gw__tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--wgt-muted)}
+.wgt-gw__legend{display:flex;flex-wrap:wrap;gap:14px}
+.wgt-gw__key{display:inline-flex;align-items:center;gap:6px}
+.wgt-gw__key i{display:inline-block;width:22px;border-top:3px dashed var(--wgt-accent)}
+.wgt-gw__key i.rail{border-color:var(--wgt-dark)}
+.wgt-gw__btns{display:flex;gap:8px}
+.wgt-gw__btn{min-height:40px;border:1px solid var(--wgt-dark);background:#fff;color:var(--wgt-dark);padding:0 14px;border-radius:4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.wgt-gw__note{margin:8px 0 0;font-size:12px;color:var(--wgt-muted)}
+.wgt-gw__card{position:relative;background:#fff;border:1px solid var(--wgt-line);border-radius:10px;padding:14px;margin:0 0 12px;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:start;cursor:pointer}
+.wgt-gw__card[data-active="true"]{border-color:var(--wgt-accent);box-shadow:0 0 0 2px rgba(194,65,12,.18)}
+.wgt-gw__card[hidden]{display:none}
+.wgt-gw__ico{width:44px;height:44px;border-radius:8px;background:#fdece4;display:flex;align-items:center;justify-content:center}
+.wgt-gw__ico.rail{background:#e4efe9}
+.wgt-gw__name{font-family:var(--wgt-head-font);font-size:18px;font-weight:700;line-height:1.25;margin:0}
+.wgt-gw__code{display:inline-block;margin-left:6px;border:1px solid var(--wgt-accent);color:var(--wgt-accent);font-size:11px;padding:0 5px;border-radius:2px;vertical-align:middle;font-family:inherit;font-weight:600}
+.wgt-gw__place{font-size:13px;color:var(--wgt-muted);margin:2px 0 0}
+.wgt-gw__dist{text-align:right;white-space:nowrap}
+.wgt-gw__km{font-family:var(--wgt-head-font);font-size:24px;font-weight:700;line-height:1}
+.wgt-gw__km small{font-size:12px;font-weight:400;color:var(--wgt-muted)}
+.wgt-gw__time{font-size:12px;color:var(--wgt-muted)}
+.wgt-gw__badge{display:inline-block;background:var(--wgt-dark);color:#f5c26b;font-size:10px;letter-spacing:.1em;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:4px}
+.wgt-gw__desc{grid-column:1/-1;margin:0;font-size:14px}
+.wgt-gw__go{grid-column:1/-1;justify-self:start;display:inline-block;background:var(--wgt-accent);color:#fff;text-decoration:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:10px 16px;border-radius:4px}
+@media(max-width:520px){.wgt-gw__card{grid-template-columns:44px 1fr}.wgt-gw__dist{grid-column:1/-1;text-align:left}}
+.wgt-gw__r{fill:none;stroke-width:3;stroke-dasharray:7 5;stroke-linecap:round;opacity:.95;transition:opacity .2s}
+.wgt-gw__r.air{stroke:var(--wgt-accent)}
+.wgt-gw__r.rail{stroke:var(--wgt-dark)}
+.wgt-gw__svg[data-focus] .wgt-gw__r:not([data-on]){opacity:.18}
+.wgt-gw__r[data-on]{stroke-width:4.5}
+.wgt-gw__m{cursor:pointer}
+.wgt-gw__lbl{font-size:12px;font-weight:700;fill:var(--wgt-text);paint-order:stroke;stroke:#f3efe8;stroke-width:4px}
+.wgt-gw__vlbl{font-size:12px;font-weight:700;fill:var(--wgt-text);paint-order:stroke;stroke:#fff;stroke-width:5px}
+.wgt-gw__region{fill:#d9e1da;stroke:var(--wgt-dark);stroke-width:1.5;opacity:.8}
+@media(prefers-reduced-motion:reduce){.wgt-gw__r{transition:none}}
+</style>
+<script>
+(function(){
+/* SAMPLE DATA (Wayanad). Replace every value. Coordinates are approximate and must be verified. */
+var D={
+  venue:{name:"Venue to be announced",lat:11.6854,lng:76.1320,mapsQuery:"Wayanad, Kerala"},
+  finish:"All routes finish by road",
+  typeLabels:{air:["airport","airports"],rail:["railway station","railway stations"]},
+  tabLabels:{all:"All gateways",air:"By air",rail:"By rail"},
+  schematicNote:"Schematic map. Routes are indicative, not road geometry. Use Google Maps for navigation.",
+  region:null, /* optional: {label:"Wayanad district",points:[[lat,lng],...]} supplied by the user */
+  gateways:[
+    {id:"CCJ",type:"air",name:"Calicut International Airport",place:"Karipur, Kozhikode",lat:11.1368,lng:75.9553,km:"~90",time:"~2 h 45 m by road",note:"Closest airport with the widest flight options. The road transfer climbs the Thamarassery Ghat (Lakkidi).",recommended:true},
+    {id:"CNN",type:"air",name:"Kannur International Airport",place:"Mattannur, Kannur",lat:11.9186,lng:75.5476,km:"~100",time:"~3 h by road",note:"Good alternative from the north. The route crosses the Palchuram ghat via Mananthavady."},
+    {id:"MYQ",type:"air",name:"Mysuru Airport",place:"Mandakalli, Karnataka",lat:12.2300,lng:76.6558,km:"~130",time:"~3 h 30 m by road",note:"Limited flights. The route enters Kerala through Gundlupet and Sulthan Bathery."},
+    {id:"CJB",type:"air",name:"Coimbatore International Airport",place:"Peelamedu, Tamil Nadu",lat:11.0300,lng:77.0434,km:"~195",time:"~5 h by road",note:"Option from the south and Tamil Nadu."},
+    {id:"BLR",type:"air",name:"Bengaluru Airport",place:"Devanahalli, Karnataka",lat:13.1986,lng:77.7066,km:"~280",time:"~6 h by road",note:"Most flights, longest transfer."},
+    {id:"CLT",type:"rail",name:"Kozhikode Railway Station",place:"Kozhikode",lat:11.2461,lng:75.7842,km:"~75",time:"~2 h 30 m by road",note:"Main railhead for Wayanad."}
+  ]
+};
+var s=document.currentScript,root=s?s.closest(".wgt-gw"):document.querySelector(".wgt-gw");
+if(!root)return;
+var NS="http://www.w3.org/2000/svg";
+function el(t,a,k){var n=document.createElement(t);for(var x in a||{}){if(x==="text")n.textContent=a[x];else n.setAttribute(x,a[x]);}(k||[]).forEach(function(c){n.appendChild(c);});return n;}
+function sv(t,a,k){var n=document.createElementNS(NS,t);for(var x in a||{}){if(x==="text")n.textContent=a[x];else n.setAttribute(x,a[x]);}(k||[]).forEach(function(c){n.appendChild(c);});return n;}
+var PLANE="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z";
+var TRAIN="M12 2C8 2 4 2.5 4 6v9.5A3.5 3.5 0 0 0 7.5 19L6 20.5V21h2l2-2h4l2 2h2v-.5L16.5 19a3.5 3.5 0 0 0 3.5-3.5V6c0-3.5-4-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm9 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM18 11H6V6h12v5z";
+function icon(type,size,color){var v=sv("svg",{viewBox:"0 0 24 24",width:size,height:size,"aria-hidden":"true"});v.appendChild(sv("path",{d:type==="rail"?TRAIN:PLANE,fill:color}));return v;}
+var C={air:getComputedStyle(root).getPropertyValue("--wgt-accent").trim()||"#c2410c",rail:getComputedStyle(root).getPropertyValue("--wgt-dark").trim()||"#14352a"};
+
+/* projection */
+var W=700,H=520,P=64,pts=D.gateways.concat([D.venue]);
+var lats=pts.map(function(p){return p.lat;}),lngs=pts.map(function(p){return p.lng;});
+var minLat=Math.min.apply(null,lats),maxLat=Math.max.apply(null,lats),minLng=Math.min.apply(null,lngs),maxLng=Math.max.apply(null,lngs);
+var cosL=Math.cos((minLat+maxLat)/2*Math.PI/180),spanX=(maxLng-minLng)*cosL||1,spanY=(maxLat-minLat)||1;
+var sc=Math.min((W-2*P)/spanX,(H-2*P)/spanY),offX=(W-spanX*sc)/2,offY=(H-spanY*sc)/2;
+function proj(p){return[offX+(p.lng-minLng)*cosL*sc,H-offY-(p.lat-minLat)*sc];}
+
+/* layout */
+var types=[];D.gateways.forEach(function(g){if(types.indexOf(g.type)<0)types.push(g.type);});
+var state={f:"all"};
+var bar=el("div",{"class":"wgt-gw__bar"}),tabs=el("div",{"class":"wgt-gw__tabs",role:"group","aria-label":"Filter gateways"}),chips=el("div",{"class":"wgt-gw__chips"});
+var tabBtns={};
+["all"].concat(types).forEach(function(k){var b=el("button",{type:"button","class":"wgt-gw__tab","aria-pressed":k==="all"?"true":"false",text:D.tabLabels[k]||k});b.addEventListener("click",function(){setFilter(k);});tabs.appendChild(b);tabBtns[k]=b;});
+types.forEach(function(t){var n=D.gateways.filter(function(g){return g.type===t;}).length,l=D.typeLabels[t]||[t,t+"s"];chips.appendChild(el("span",{"class":"wgt-gw__chip",text:n+" "+(n===1?l[0]:l[1])}));});
+if(D.finish)chips.appendChild(el("span",{"class":"wgt-gw__chip",text:D.finish}));
+bar.appendChild(tabs);bar.appendChild(chips);
+
+var svg=sv("svg",{"class":"wgt-gw__svg",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Schematic map of gateways to "+D.venue.name});
+if(D.region&&D.region.points&&D.region.points.length>2){var d="";D.region.points.forEach(function(q,i){var xy=proj({lat:q[0],lng:q[1]});d+=(i?"L":"M")+xy[0].toFixed(1)+" "+xy[1].toFixed(1);});svg.appendChild(sv("path",{"class":"wgt-gw__region",d:d+"Z"}));}
+var vp=proj(D.venue),routes={},markers={},gLayer=sv("g"),mLayer=sv("g");
+D.gateways.forEach(function(g,i){
+  var p=proj(g),mx=(p[0]+vp[0])/2,my=(p[1]+vp[1])/2,dx=vp[0]-p[0],dy=vp[1]-p[1],len=Math.sqrt(dx*dx+dy*dy)||1,sg=i%2?1:-1,off=len*0.14*sg;
+  var cx=mx+(-dy/len)*off,cy=my+(dx/len)*off;
+  var r=sv("path",{"class":"wgt-gw__r "+g.type,d:"M"+p[0].toFixed(1)+" "+p[1].toFixed(1)+" Q"+cx.toFixed(1)+" "+cy.toFixed(1)+" "+vp[0].toFixed(1)+" "+vp[1].toFixed(1)});
+  routes[g.id]=r;gLayer.appendChild(r);
+  var m=sv("g",{"class":"wgt-gw__m",tabindex:"0",role:"button","aria-label":g.name});
+  m.appendChild(sv("circle",{cx:p[0],cy:p[1],r:14,fill:"#fff",stroke:C[g.type]||C.air,"stroke-width":2.5}));
+  var ic=icon(g.type,16,C[g.type]||C.air);ic.setAttribute("x",p[0]-8);ic.setAttribute("y",p[1]-8);m.appendChild(ic);
+  var left=p[0]>W-90;m.appendChild(sv("text",{"class":"wgt-gw__lbl",x:left?p[0]-20:p[0]+20,y:p[1]+4,"text-anchor":left?"end":"start",text:g.id}));
+  m.addEventListener("click",function(){focusG(g.id,true);});
+  m.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();focusG(g.id,true);}});
+  markers[g.id]=m;mLayer.appendChild(m);
+});
+svg.appendChild(gLayer);svg.appendChild(mLayer);
+var v=sv("g");v.appendChild(sv("circle",{cx:vp[0],cy:vp[1],r:15,fill:"#fff",stroke:"#e0a43a","stroke-width":3}));v.appendChild(sv("circle",{cx:vp[0],cy:vp[1],r:6,fill:C.rail}));
+v.appendChild(sv("text",{"class":"wgt-gw__vlbl",x:vp[0],y:vp[1]-24,"text-anchor":"middle",text:D.venue.name}));svg.appendChild(v);
+
+var legend=el("div",{"class":"wgt-gw__legend"});
+types.forEach(function(t){var k=el("span",{"class":"wgt-gw__key"});k.appendChild(el("i",{"class":t}));k.appendChild(document.createTextNode((D.typeLabels[t]?D.typeLabels[t][0].replace(/^./,function(c){return c.toUpperCase();}):t)+" gateway"));legend.appendChild(k);});
+var zb=el("button",{type:"button","class":"wgt-gw__btn",text:"Zoom to venue"}),rb=el("button",{type:"button","class":"wgt-gw__btn",text:"Reset view"});
+zb.addEventListener("click",function(){tween(zoomBox());});rb.addEventListener("click",function(){tween([0,0,W,H]);});
+var tools=el("div",{"class":"wgt-gw__tools"},[legend,el("div",{"class":"wgt-gw__btns"},[zb,rb])]);
+var mapbox=el("div",{"class":"wgt-gw__mapbox"},[svg]);
+var mapCol=el("div",{},[mapbox,tools,el("p",{"class":"wgt-gw__note",text:D.schematicNote})]);
+
+var list=el("div",{"class":"wgt-gw__list",role:"list"}),cards={};
+D.gateways.forEach(function(g){
+  var url=g.maps||("https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(g.name+", "+g.place)+"&destination="+encodeURIComponent(D.venue.mapsQuery||D.venue.name));
+  var ico=el("div",{"class":"wgt-gw__ico "+g.type});ico.appendChild(icon(g.type,22,C[g.type]||C.air));
+  var nm=el("h3",{"class":"wgt-gw__name",text:g.name});if(g.id)nm.appendChild(el("span",{"class":"wgt-gw__code",text:g.id}));
+  var head=el("div",{},[nm,el("p",{"class":"wgt-gw__place",text:g.place})]);
+  var dist=el("div",{"class":"wgt-gw__dist"});if(g.recommended)dist.appendChild(el("div",{"class":"wgt-gw__badge",text:"RECOMMENDED"}));
+  var km=el("div",{"class":"wgt-gw__km",text:g.km+" "});km.appendChild(el("small",{text:"km"}));dist.appendChild(km);dist.appendChild(el("div",{"class":"wgt-gw__time",text:g.time}));
+  var c=el("article",{"class":"wgt-gw__card",role:"listitem","data-type":g.type},[ico,head,dist,el("p",{"class":"wgt-gw__desc",text:g.note}),el("a",{"class":"wgt-gw__go",href:url,target:"_blank",rel:"noopener",text:"Open in Google Maps ↗"})]);
+  c.addEventListener("click",function(e){if(e.target.tagName!=="A")focusG(g.id,false);});
+  cards[g.id]=c;list.appendChild(c);
+});
+
+root.appendChild(bar);root.appendChild(el("div",{"class":"wgt-gw__body"},[mapCol,list]));
+
+function setFilter(k){state.f=k;Object.keys(tabBtns).forEach(function(t){tabBtns[t].setAttribute("aria-pressed",t===k?"true":"false");});
+  D.gateways.forEach(function(g){var show=k==="all"||g.type===k;cards[g.id].hidden=!show;markers[g.id].style.display=show?"":"none";routes[g.id].style.display=show?"":"none";});clearFocus();}
+function clearFocus(){svg.removeAttribute("data-focus");D.gateways.forEach(function(g){routes[g.id].removeAttribute("data-on");cards[g.id].setAttribute("data-active","false");});}
+function focusG(id,scroll){clearFocus();svg.setAttribute("data-focus","1");routes[id].setAttribute("data-on","1");cards[id].setAttribute("data-active","true");if(scroll&&cards[id].scrollIntoView)cards[id].scrollIntoView({block:"nearest",behavior:"smooth"});}
+function zoomBox(){var w=W/2.4,h=H/2.4;return[Math.max(0,Math.min(W-w,vp[0]-w/2)),Math.max(0,Math.min(H-h,vp[1]-h/2)),w,h];}
+var cur=[0,0,W,H],raf=null,reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function apply(b){cur=b;svg.setAttribute("viewBox",b.map(function(n){return n.toFixed(1);}).join(" "));}
+function tween(to){if(raf)cancelAnimationFrame(raf);if(reduce){apply(to);return;}var from=cur.slice(),t0=null;function step(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/450),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;apply(from.map(function(f,i){return f+(to[i]-f)*e;}));if(k<1)raf=requestAnimationFrame(step);}raf=requestAnimationFrame(step);}
+})();
+</script>
+</section>
