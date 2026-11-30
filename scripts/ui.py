@@ -4,14 +4,14 @@ import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from state import read
+from state import active_steps, read
 
 STRINGS = json.loads((Path(__file__).resolve().parents[1] / "references/strings.json").read_text(encoding="utf-8"))
 SYMBOLS = STRINGS["statuses"]
 ASCII = dict(zip(SYMBOLS, ("[x]", "[ ]", "[!]", "[-]", "[~]")))
 
 def progress(data):
-    steps = [step for step in data["steps"].values() if step["status"] != "skipped"]
+    steps = [step for step in active_steps(data).values() if step["status"] != "skipped"]
     done = sum(step["status"] == "done" for step in steps)
     total = len(steps)
     fill = round(done * 10 / total) if total else 0
@@ -20,7 +20,7 @@ def progress(data):
 def checklist(data, group=None):
     lines = [f"SEO ME · {data['domain']}", progress(data)]
     previous = None
-    for label, step in data["steps"].items():
+    for label, step in active_steps(data).items():
         if group and group.casefold() != step["group"].casefold():
             continue
         if previous != step["group"]:
@@ -34,10 +34,12 @@ def menu(items, next_step="pick one"):
     return "\n".join([*(f"{index}) {item}" for index, item in enumerate(items, 1)), f"Next: {next_step}"])
 
 def resume(data):
-    waiting = " · ".join(label for label, step in data["steps"].items() if step["status"] == "needs_you")
+    waiting = " · ".join(label for label, step in active_steps(data).items() if step["status"] == "needs_you")
     days = (datetime.now(timezone.utc) - datetime.fromisoformat(data.get("previous_run", data["last_run"]))).days
     age = "today" if days <= 0 else f"{days} day{'s' if days != 1 else ''} ago"
     lines = [f"Welcome back · {data['domain']}", f"{progress(data)} · last run {age}"]
+    if data.get("scope") == "audit":
+        lines.append("Scope: audit and repair only")
     if waiting:
         lines.append(f"▲ Waiting on you: {waiting}")
     return "\n".join(lines)

@@ -52,6 +52,19 @@ def read(root):
         raise ValueError("Update SEO ME to read this state schema")
     return data
 
+def active_steps(data):
+    if data.get("scope") == "audit":
+        return {label: step for label, step in data["steps"].items()
+                if label in ("Project setup", "Technical audit")}
+    return data["steps"]
+
+def set_scope(root, data, scope):
+    data["scope"] = scope
+    audit = data["steps"]["Technical audit"]
+    if scope == "audit" and audit["status"] == "skipped":
+        audit.update(status="pending", updated=now())
+    save(root, data)
+
 def save(root, data):
     from ui import checklist
     dump(root / "seo-me/state.json", data)
@@ -84,13 +97,16 @@ def initialize(root, domain, stack, level):
                 status = "done"
             elif level == "Article" and label != "Articles":
                 status = "skipped"
-            elif level == "Basic" and group in ("SITE BASICS", "CONTENT"):
+            elif level in ("Basic", "Audit") and group in ("SITE BASICS", "CONTENT"):
                 status = "skipped"
             elif level == "Growth" and label == "Internal link map":
                 status = "skipped"
             data["steps"][label] = dict(group=group, status=status, note="", files={}, urls=[], updated=now())
     write(memory / "log.md", f"{now()[:10]} · Project setup\n")
-    save(root, data)
+    if level == "Audit":
+        set_scope(root, data, "audit")
+    else:
+        save(root, data)
     return data
 
 def set_step(root, data, label, status, note="", files=(), urls=()):
@@ -127,7 +143,9 @@ def main():
     init = commands.add_parser("init")
     init.add_argument("domain")
     init.add_argument("stack")
-    init.add_argument("level", choices=("Basic", "Growth", "Full", "Article"))
+    init.add_argument("level", choices=("Basic", "Growth", "Full", "Article", "Audit"))
+    scope = commands.add_parser("scope")
+    scope.add_argument("scope", choices=("audit", "default"))
     add = commands.add_parser("add")
     add.add_argument("label")
     add.add_argument("group", choices=GROUPS)
@@ -140,6 +158,8 @@ def main():
     args = parser.parse_args()
     if args.command == "init":
         initialize(args.root, args.domain, args.stack, args.level)
+    elif args.command == "scope":
+        set_scope(args.root, read(args.root), args.scope)
     elif args.command == "add":
         data = read(args.root)
         steps = data["steps"]

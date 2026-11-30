@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 from urllib.request import Request, urlopen
-from state import digest, inside, now, read, save
+from state import active_steps, digest, inside, now, read, save
 
 def reachable(url):
     if not url.startswith(("https://", "http://")):
@@ -15,7 +15,7 @@ def reachable(url):
 def reconcile(root, check_url=reachable):
     data = read(root)
     changes = []
-    for label, step in data["steps"].items():
+    for label, step in active_steps(data).items():
         if step["status"] != "done":
             continue
         for name, expected in step["files"].items():

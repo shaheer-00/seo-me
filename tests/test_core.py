@@ -30,6 +30,34 @@ def cli(script, *args, root=ROOT):
                           env={**os.environ, "SEO_ME_ASCII": "0"})
 
 class CoreTests(unittest.TestCase):
+    def test_audit_scope_persists_across_separate_invocations(self):
+        for level in ("Audit", "Growth"):
+            with self.subTest(level=level), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                def run(script, *args):
+                    result = cli(script, *args, root=root)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    return result.stdout
+
+                run("state.py", "init", "example.com", "Static HTML", level)
+                if level == "Growth":
+                    run("state.py", "step", "Articles", "needs_you", "--note", "Review draft")
+                    run("state.py", "scope", "audit")
+                run("state.py", "step", "Technical audit", "needs_you", "--note", "Review broken-link fix")
+                run("reconcile.py")
+                resume = run("ui.py", "resume")
+                checklist = (root / "seo-me/CHECKLIST.md").read_text(encoding="utf-8")
+                self.assertIn("Scope: audit and repair only", resume)
+                self.assertIn("Waiting on you: Technical audit", resume)
+                self.assertNotIn("Articles", resume)
+                self.assertIn("Review broken-link fix", checklist)
+                self.assertNotIn("Articles", checklist)
+                self.assertNotIn("Keyword data", checklist)
+                if level == "Growth":
+                    self.assertEqual(state.read(root)["steps"]["Articles"]["note"], "Review draft")
+                    run("state.py", "scope", "default")
+                    self.assertIn("Articles", run("ui.py", "resume"))
+
     def test_fixtures_fresh_resume_and_article_only(self):
         for fixture, stack in FIXTURES.items():
             for level in ("Basic", "Article"):
